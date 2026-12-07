@@ -390,6 +390,8 @@
       failed = true;
       clearTimeout(apiTimer);
       if (s.parentNode) s.parentNode.removeChild(s);
+      // A half-loaded YT object blocks a new load (iframe_api checks YT.loading), so clear it.
+      try { delete window.YT; delete window.YTConfig; } catch (e) { window.YT = undefined; }
       if (apiTries < MAX_API_TRIES) setTimeout(loadApi, 1500 * apiTries);
       else showFail();
     };
