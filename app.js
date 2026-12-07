@@ -227,7 +227,7 @@
   function doPrev() {
     if (!playerReady) return;
     if (loadedAlbum < 0) { playSong(selected, 0); return; }
-    var t = player.getCurrentTime ? player.getCurrentTime() : 0;
+    var t = songTime();
     if (t > 3 || current === 0) { player.seekTo(0, true); if (ytState !== YT_STATE.PLAYING) player.playVideo(); }
     else playSong(loadedAlbum, current - 1);
   }
@@ -250,6 +250,7 @@
   function tick() {
     if (playerReady && loadedAlbum >= 0 && !dragging && player.getCurrentTime) {
       // While YouTube plays an ad the state is "unstarted" and the time is the ad's time.
+      syncCurrent();
       var inAd = ytState === YT_STATE.UNSTARTED && (player.getCurrentTime() || 0) > 0;
       if (inAd && !adNoticeShown) { adNoticeShown = true; setStatus('YouTube ad — tap Skip in the video when it appears'); }
       var cur = inAd ? 0 : (player.getCurrentTime() || 0), dur = player.getDuration() || 0;
@@ -292,16 +293,28 @@
     setVisuals();
   }
 
-  function onStateChange(e) {
-    ytState = e.data;
-    // Find the song by its video ID. (During a YouTube ad the playlist index is not reliable.)
-    if (loadedAlbum >= 0 && ytState !== YT_STATE.UNSTARTED) {
-      var vid = (player.getVideoData && player.getVideoData().video_id) || '';
-      var tracks = ALBUMS[loadedAlbum].tracks;
-      for (var k = 0; k < tracks.length; k++) {
-        if (tracks[k].id === vid) { if (k !== current) { current = k; updateNow(); } break; }
+  // Find the current song by its video ID. (During a YouTube ad the playlist index is not reliable.)
+  function syncCurrent() {
+    if (loadedAlbum < 0 || !player.getVideoData) return;
+    var vid = player.getVideoData().video_id || '';
+    var tracks = ALBUMS[loadedAlbum].tracks;
+    for (var k = 0; k < tracks.length; k++) {
+      if (tracks[k].id === vid) {
+        if (k !== current) { current = k; updateNow(); markCurrent(); }
+        return;
       }
     }
+  }
+
+  function songTime() {
+    // the song's own time; 0 while an ad plays
+    return (ytState === YT_STATE.PLAYING || ytState === YT_STATE.PAUSED || ytState === YT_STATE.BUFFERING)
+      ? (player.getCurrentTime() || 0) : 0;
+  }
+
+  function onStateChange(e) {
+    ytState = e.data;
+    syncCurrent();
     clearTimeout(endedWatch);
     switch (ytState) {
       case YT_STATE.PLAYING:
