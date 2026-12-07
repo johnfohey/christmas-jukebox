@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A Christmas Jukebox for Tona, Charlie and Tina</title>
+<meta name="description" content="A Christmas gift from John: seven Christmas albums on a record player.">
+<meta name="theme-color" content="#14361f">
+<link rel="preconnect" href="https://www.youtube.com">
+<link rel="preconnect" href="https://i.ytimg.com">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="is-wrapped">
+
+<!-- ===== THE GIFT ===== -->
+<div id="gift" class="gift" role="button" tabindex="0" aria-label="A wrapped Christmas present. Tap to open it.">
+  <div class="gift-stage">
+    <div class="present">
+      <div class="paper paper-left"></div>
+      <div class="paper paper-right"></div>
+      <div class="ribbon ribbon-v"></div>
+      <div class="ribbon ribbon-h"></div>
+      <div class="bow" aria-hidden="true">
+        <span class="loop loop-l"></span>
+        <span class="loop loop-r"></span>
+        <span class="tail tail-l"></span>
+        <span class="tail tail-r"></span>
+        <span class="knot"></span>
+      </div>
+      <div class="tag">
+        <span class="tag-hole"></span>
+        <p class="tag-line"><em>To:</em> Tona, Charlie and Tina</p>
+        <p class="tag-line"><em>From:</em> John</p>
+      </div>
+    </div>
+    <p class="gift-hint">Tap the present to open it</p>
+  </div>
+</div>
+
+<!-- ===== INSIDE THE GIFT ===== -->
+<main id="inside" class="inside" aria-hidden="true">
+
+  <section class="note" aria-label="A note from John">
+    <!-- PLACEHOLDER NOTE: John will send the exact wording. Replace the text in the two <p> tags below. -->
+    <p class="note-body">Merry Christmas! I gathered up some of the Christmas records we grew up with and put them on one record player, just for the three of you. Pick an album, drop the needle, and let the old songs bring back a little of those Christmas mornings.</p>
+    <p class="note-sign">Love, John</p>
+  </section>
+
+  <section class="turntable" aria-label="Record player">
+    <div class="deck">
+      <div class="deck-top">
+        <div class="platter">
+          <div class="mat"></div>
+          <div id="vinyl" class="vinyl off">
+            <div id="disc" class="disc">
+              <div class="grooves"></div>
+              <div id="vinylLabel" class="vinyl-label"></div>
+            </div>
+            <div class="sheen" aria-hidden="true"></div>
+          </div>
+          <div class="spindle"></div>
+        </div>
+        <div id="tonearm" class="tonearm" aria-hidden="true">
+          <div class="arm-base"></div>
+          <div class="arm-pivot">
+            <div class="arm-rod">
+              <div class="headshell"></div>
+            </div>
+            <div class="counterweight"></div>
+          </div>
+          <div class="arm-rest"></div>
+        </div>
+        <div class="deck-ctrls" aria-hidden="true">
+          <span class="speed">33⅓</span>
+          <span id="powerLed" class="led"></span>
+        </div>
+      </div>
+      <div class="deck-front"><span class="brand">JOHN'S CHRISTMAS JUKEBOX</span></div>
+    </div>
+  </section>
+
+  <section class="now" aria-label="Now playing">
+    <div class="now-row">
+      <div class="now-text">
+        <p class="now-kicker" id="status" role="status" aria-live="polite">Warming up the record player…</p>
+        <h2 id="nowTitle" class="now-title">Pick a song</h2>
+        <p id="nowArtist" class="now-artist">&nbsp;</p>
+      </div>
+    </div>
+    <div class="progress-wrap">
+      <span id="timeCur" class="time">0:00</span>
+      <div id="progress" class="progress" role="slider" aria-label="Song position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="-1">
+        <div id="progressFill" class="progress-fill"></div>
+      </div>
+      <span id="timeDur" class="time">0:00</span>
+    </div>
+    <div class="transport">
+      <button id="btnPrev" class="tbtn" disabled aria-label="Previous song">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg>
+      </button>
+      <button id="btnPlay" class="tbtn tbtn-main" disabled aria-label="Play">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>
+      </button>
+      <button id="btnPause" class="tbtn tbtn-main" disabled aria-label="Pause">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
+      </button>
+      <button id="btnNext" class="tbtn" disabled aria-label="Next song">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg>
+      </button>
+    </div>
+    <p id="tapHint" class="tap-hint" hidden>If no sound starts, tap the video below once.</p>
+    <div class="screen">
+      <div id="ytPlayer"></div>
+    </div>
+    <div id="failBox" class="fail" hidden>
+      <p>The record player could not reach YouTube. Check the internet connection, then try again.</p>
+      <button id="btnRetry" class="retry">Try again</button>
+    </div>
+  </section>
+
+  <section class="albums" aria-label="Albums">
+    <h2 class="sec-title">Albums</h2>
+    <div id="albumRow" class="album-row" role="listbox" aria-label="Pick an album"></div>
+  </section>
+
+  <section class="songs" aria-label="Songs">
+    <div class="songs-head">
+      <h2 id="albumTitle" class="sec-title"></h2>
+      <p id="albumArtist" class="album-artist"></p>
+    </div>
+    <ol id="songList" class="song-list"></ol>
+  </section>
+
+  <footer class="foot">Music streams from YouTube. Merry Christmas from John.</footer>
+</main>
+
+<script src="albums.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>
