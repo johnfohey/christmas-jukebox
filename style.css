@@ -56,23 +56,25 @@ button{font:inherit;color:inherit}
 .ribbon-v{left:43%;width:14%;top:0;bottom:0}
 .ribbon-h{top:43%;height:14%;left:0;right:0;
   background:linear-gradient(180deg, rgba(0,0,0,.18), rgba(255,255,255,.18) 30%, rgba(255,255,255,0) 50%, rgba(0,0,0,.18)), var(--berry)}
-.bow{position:absolute;left:50%;top:50%;width:0;height:0;transition:transform .5s ease, opacity .4s ease}
+.bow{position:absolute;left:50%;top:50%;width:0;height:0;transition:transform .5s ease, opacity .4s ease;
+  filter:drop-shadow(0 6px 6px rgba(0,0,0,.35))}
 .bow .loop{
-  position:absolute; width:calc(var(--s)*.27); height:calc(var(--s)*.18); top:calc(var(--s)*-.12);
-  border-radius:50%;
-  background:radial-gradient(ellipse at 60% 50%, var(--berry-d) 0 28%, var(--berry) 45%, #e43a50 75%, var(--berry) 100%);
-  box-shadow:inset 0 -6px 10px rgba(0,0,0,.25), 0 4px 8px rgba(0,0,0,.25);
+  position:absolute; top:calc(var(--s)*-.1); width:calc(var(--s)*.3); height:calc(var(--s)*.2);
+  border-radius:50% 46% 46% 50% / 55% 50% 50% 45%;
+  background:
+    radial-gradient(ellipse 34% 30% at var(--hx) 52%, #6d0717 0 60%, transparent 62%),
+    radial-gradient(ellipse at 50% 30%, #ef5468 0%, var(--berry) 45%, var(--berry-d) 100%);
 }
-.bow .loop-l{right:0;transform-origin:100% 70%;transform:rotate(18deg)}
-.bow .loop-r{left:0;transform-origin:0 70%;transform:rotate(-18deg) scaleX(-1)}
-.bow .tail{position:absolute;top:calc(var(--s)*.02);width:calc(var(--s)*.07);height:calc(var(--s)*.22);
-  background:linear-gradient(90deg,var(--berry-d),var(--berry) 50%,#e43a50);
-  clip-path:polygon(0 0,100% 0,100% 100%,50% 85%,0 100%)}
-.bow .tail-l{right:calc(var(--s)*.01);transform:rotate(24deg);transform-origin:top right}
-.bow .tail-r{left:calc(var(--s)*.01);transform:rotate(-24deg);transform-origin:top left}
-.bow .knot{position:absolute;width:calc(var(--s)*.1);height:calc(var(--s)*.09);left:calc(var(--s)*-.05);top:calc(var(--s)*-.06);
-  border-radius:40%;background:radial-gradient(circle at 40% 35%,#e8485d,var(--berry) 55%,var(--berry-d));
-  box-shadow:0 3px 6px rgba(0,0,0,.35)}
+.bow .loop-l{--hx:62%;right:calc(var(--s)*.02);transform-origin:100% 50%;transform:rotate(-16deg)}
+.bow .loop-r{--hx:38%;left:calc(var(--s)*.02);transform-origin:0 50%;transform:rotate(16deg)}
+.bow .tail{position:absolute;top:calc(var(--s)*.03);width:calc(var(--s)*.075);height:calc(var(--s)*.24);
+  background:linear-gradient(90deg,var(--berry-d),var(--berry) 45%,#e43a50 70%,var(--berry));
+  clip-path:polygon(0 0,100% 0,100% 100%,50% 86%,0 100%)}
+.bow .tail-l{right:calc(var(--s)*.005);transform:rotate(28deg);transform-origin:top right}
+.bow .tail-r{left:calc(var(--s)*.005);transform:rotate(-28deg);transform-origin:top left}
+.bow .knot{position:absolute;width:calc(var(--s)*.11);height:calc(var(--s)*.12);left:calc(var(--s)*-.055);top:calc(var(--s)*-.06);
+  border-radius:38%;background:radial-gradient(ellipse at 40% 30%,#f06176,var(--berry) 50%,var(--berry-d));
+  box-shadow:inset 0 -3px 5px rgba(0,0,0,.3)}
 .tag{
   position:absolute; right:-4%; bottom:8%; width:44%; padding:14px 12px 12px 26px;
   background:linear-gradient(180deg,#fffaf0,#f3e6c8); color:var(--ink); border-radius:4px 14px 14px 4px;
@@ -237,8 +239,8 @@ button{font:inherit;color:inherit}
 /* ----- albums ----- */
 .sec-title{margin:0;font:700 20px/1.2 var(--serif);color:var(--gold-l)}
 .album-row{display:flex;gap:12px;overflow-x:auto;padding:12px 2px 14px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
-.album{flex:0 0 auto;width:108px;border:0;background:none;padding:0;cursor:pointer;scroll-snap-align:start;text-align:left;-webkit-tap-highlight-color:transparent}
-.cover{position:relative;width:108px;height:108px;border-radius:6px;overflow:hidden;background:#333;
+.album{display:block;flex:0 0 auto;width:108px;border:0;background:none;padding:0;cursor:pointer;scroll-snap-align:start;text-align:left;-webkit-tap-highlight-color:transparent}
+.cover{display:block;position:relative;width:108px;height:108px;border-radius:6px;overflow:hidden;background:#333;
   box-shadow:0 6px 12px rgba(0,0,0,.45);transition:transform .2s, box-shadow .2s}
 .cover img{position:absolute;left:50%;top:50%;width:178%;height:auto;transform:translate(-50%,-50%);display:block}
 .cover.wide img{transform:translate(-38%,-50%)}

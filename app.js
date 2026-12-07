@@ -186,16 +186,19 @@
     clearTimeout(startWatch);
     var nudged = false;
     var check = function () {
-      if (ytState === YT_STATE.PLAYING) return;
+      if (ytState === YT_STATE.PLAYING || ytState === YT_STATE.BUFFERING) return;
+      // An ad is playing when the state is "unstarted" but time moves: just wait.
+      var adRunning = ytState === YT_STATE.UNSTARTED && (player.getCurrentTime() || 0) > 0;
+      if (adRunning) { startWatch = setTimeout(check, 3000); return; }
       if (!nudged) {
         nudged = true;
         try { player.playVideo(); } catch (e) {}
-        startWatch = setTimeout(check, 2500);
-      } else if (ytState !== YT_STATE.PLAYING && ytState !== YT_STATE.BUFFERING) {
+        startWatch = setTimeout(check, 4000);
+      } else {
         el.tapHint.hidden = false;
       }
     };
-    startWatch = setTimeout(check, 2500);
+    startWatch = setTimeout(check, 3000);
   }
 
   function doPlay() {
@@ -287,9 +290,13 @@
 
   function onStateChange(e) {
     ytState = e.data;
-    if (loadedAlbum >= 0 && player.getPlaylistIndex) {
-      var pi = player.getPlaylistIndex();
-      if (typeof pi === 'number' && pi >= 0 && pi !== current) { current = pi; updateNow(); }
+    // Find the song by its video ID. (During a YouTube ad the playlist index is not reliable.)
+    if (loadedAlbum >= 0 && ytState !== YT_STATE.UNSTARTED) {
+      var vid = (player.getVideoData && player.getVideoData().video_id) || '';
+      var tracks = ALBUMS[loadedAlbum].tracks;
+      for (var k = 0; k < tracks.length; k++) {
+        if (tracks[k].id === vid) { if (k !== current) { current = k; updateNow(); } break; }
+      }
     }
     clearTimeout(endedWatch);
     switch (ytState) {
@@ -314,6 +321,9 @@
           if (endedAt < n - 1) playSong(loadedAlbum, endedAt + 1);
           else setStatus('That was the last song — pick another album');
         }, 1200);
+        break;
+      case YT_STATE.UNSTARTED:
+        if (loadedAlbum >= 0) setStatus('Starting… YouTube may play a short ad first');
         break;
       default:
         break;
