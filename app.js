@@ -28,6 +28,7 @@
   var ytState = YT_STATE.UNSTARTED;
   var startWatch = null, endedWatch = null;
   var dragging = false;
+  var adNoticeShown = false;
 
   // expose a small read-only view for testing
   window.jukebox = {
@@ -248,7 +249,10 @@
   // ---------- progress ----------
   function tick() {
     if (playerReady && loadedAlbum >= 0 && !dragging && player.getCurrentTime) {
-      var cur = player.getCurrentTime() || 0, dur = player.getDuration() || 0;
+      // While YouTube plays an ad the state is "unstarted" and the time is the ad's time.
+      var inAd = ytState === YT_STATE.UNSTARTED && (player.getCurrentTime() || 0) > 0;
+      if (inAd && !adNoticeShown) { adNoticeShown = true; setStatus('YouTube ad — tap Skip in the video when it appears'); }
+      var cur = inAd ? 0 : (player.getCurrentTime() || 0), dur = player.getDuration() || 0;
       el.timeCur.textContent = fmt(cur);
       el.timeDur.textContent = fmt(dur);
       var pct = dur > 0 ? Math.min(100, (cur / dur) * 100) : 0;
@@ -323,6 +327,7 @@
         }, 1200);
         break;
       case YT_STATE.UNSTARTED:
+        adNoticeShown = false;
         if (loadedAlbum >= 0) setStatus('Starting… YouTube may play a short ad first');
         break;
       default:
