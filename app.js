@@ -1,45 +1,33 @@
-/* Christmas Jukebox
-   One YT.Player object, created once. Every control calls that same object. */
+/* Christmas Jukebox — plays the MP3 files in music/ with ONE <audio> element. */
 (function () {
   'use strict';
 
   var ALBUMS = window.ALBUMS || [];
-  var YT_STATE = { UNSTARTED: -1, ENDED: 0, PLAYING: 1, PAUSED: 2, BUFFERING: 3, CUED: 5 };
-  var MAX_API_TRIES = 3;
-
   var $ = function (id) { return document.getElementById(id); };
   var el = {
-    gift: $('gift'), inside: $('inside'), status: $('status'),
+    gift: $('gift'), inside: $('inside'), status: $('status'), audio: $('audio'),
     nowTitle: $('nowTitle'), nowArtist: $('nowArtist'),
     timeCur: $('timeCur'), timeDur: $('timeDur'), progress: $('progress'), fill: $('progressFill'),
     prev: $('btnPrev'), play: $('btnPlay'), pause: $('btnPause'), next: $('btnNext'),
     albumRow: $('albumRow'), albumTitle: $('albumTitle'), albumArtist: $('albumArtist'), songList: $('songList'),
     vinyl: $('vinyl'), disc: $('disc'), label: $('vinylLabel'), arm: $('tonearm'), led: $('powerLed'),
-    tapHint: $('tapHint'), failBox: $('failBox'), retry: $('btnRetry')
+    tapHint: $('tapHint')
   };
+  var audio = el.audio;           // THE one player
 
-  // ---------- state ----------
-  var player = null;          // THE one YT.Player
-  var playerReady = false;    // true only after onReady fired
-  var apiTries = 0, apiTimer = null, readyTimer = null;
-  var selected = 0;           // album shown in the list
-  var loadedAlbum = -1;       // album whose playlist is in the player
-  var current = -1;           // index of current song in loadedAlbum
-  var ytState = YT_STATE.UNSTARTED;
-  var startWatch = null, endedWatch = null;
+  var selected = 0;      // album shown in the list
+  var loadedAlbum = -1;  // album of the song in the player
+  var current = -1;      // song index in loadedAlbum
+  var waiting = false;   // buffering
   var dragging = false;
-  var adNoticeShown = false;
 
-  // expose a small read-only view for testing
+  // small read-only view for testing
   window.jukebox = {
-    get ready() { return playerReady; },
-    get state() { return ytState; },
-    get album() { return loadedAlbum; },
-    get selected() { return selected; },
-    get index() { return current; },
+    get album() { return loadedAlbum; }, get index() { return current; }, get selected() { return selected; },
+    get playing() { return !audio.paused && !waiting; },
     get spinning() { return el.disc.classList.contains('spinning'); },
     get armOn() { return el.arm.classList.contains('on'); },
-    player: function () { return player; }
+    audio: audio
   };
 
   // ---------- helpers ----------
@@ -48,11 +36,13 @@
     var m = Math.floor(t / 60), s = t % 60;
     return m + ':' + (s < 10 ? '0' : '') + s;
   }
-  function thumb(id) { return 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg'; }
-  function trackArtist(album, t) { return t.artist || album.artist; }
+  function coverSrc(a) { return a.coverFile ? a.coverFile : 'https://i.ytimg.com/vi/' + a.cover + '/hqdefault.jpg'; }
+  function coverClass(a) { return a.coverFile ? ' square' : (a.coverWide ? ' wide' : ''); }
+  function songUrl(a, t) { return 'music/' + encodeURIComponent(a.folder) + '/' + encodeURIComponent(t.file); }
+  function trackArtist(a, t) { return t.artist || a.artist; }
   function setStatus(txt) { el.status.textContent = txt; }
 
-  // ---------- build the album row and song list ----------
+  // ---------- album row and song list ----------
   function buildAlbums() {
     ALBUMS.forEach(function (a, i) {
       var b = document.createElement('button');
@@ -62,11 +52,11 @@
       b.setAttribute('aria-selected', i === selected ? 'true' : 'false');
       b.setAttribute('aria-label', a.title + ' by ' + a.artist);
       var c = document.createElement('span');
-      c.className = 'cover' + (a.coverWide ? ' wide' : '');
+      c.className = 'cover' + coverClass(a);
       var img = document.createElement('img');
       img.alt = '';
       img.decoding = 'async';
-      img.src = thumb(a.cover);
+      img.src = coverSrc(a);
       c.appendChild(img);
       var n = document.createElement('span');
       n.className = 'album-name';
@@ -88,15 +78,12 @@
       var b = document.createElement('button');
       b.type = 'button';
       b.className = 'song';
-      b.disabled = !playerReady;
-      b.dataset.index = i;
       b.innerHTML =
         '<span class="song-num"></span><span class="song-text"><span class="song-title"></span>' +
         '<span class="song-artist"></span></span><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>';
       b.querySelector('.song-num').textContent = i + 1;
       b.querySelector('.song-title').textContent = t.title;
-      var art = trackArtist(a, t);
-      var artEl = b.querySelector('.song-artist');
+      var art = trackArtist(a, t), artEl = b.querySelector('.song-artist');
       if (art !== a.artist) artEl.textContent = art; else artEl.remove();
       b.addEventListener('click', function () { playSong(selected, i); });
       li.appendChild(b);
@@ -107,7 +94,7 @@
 
   function markCurrent() {
     var btns = el.songList.querySelectorAll('.song');
-    var isPlaying = ytState === YT_STATE.PLAYING;
+    var isPlaying = !audio.paused && !waiting;
     for (var i = 0; i < btns.length; i++) {
       var on = selected === loadedAlbum && i === current;
       btns[i].classList.toggle('current', on);
@@ -116,16 +103,16 @@
     }
   }
 
-  // ---------- turntable visuals ----------
+  // ---------- turntable ----------
   function putRecord(albumIdx, animate) {
     var a = ALBUMS[albumIdx];
     var swap = function () {
       el.label.innerHTML = '';
-      el.label.className = 'vinyl-label' + (a.coverWide ? ' wide' : '');
+      el.label.className = 'vinyl-label' + coverClass(a);
       el.label.style.setProperty('--lbl', a.label || '#c8102e');
       var img = document.createElement('img');
       img.alt = '';
-      img.src = thumb(a.cover);
+      img.src = coverSrc(a);
       el.label.appendChild(img);
       el.vinyl.classList.remove('off');
     };
@@ -135,10 +122,9 @@
   }
 
   function setVisuals() {
-    var playing = ytState === YT_STATE.PLAYING;
-    var armOver = playing || ytState === YT_STATE.BUFFERING;
-    el.disc.classList.toggle('spinning', playing);       // spins ONLY while PLAYING
-    el.arm.classList.toggle('on', armOver);
+    var playing = !audio.paused && !waiting;
+    el.disc.classList.toggle('spinning', playing);      // spins only while sound plays
+    el.arm.classList.toggle('on', !audio.paused);       // needle down while playing or loading
     el.led.classList.toggle('on', playing);
     markCurrent();
   }
@@ -152,267 +138,127 @@
     var a = ALBUMS[loadedAlbum], t = a.tracks[current];
     el.nowTitle.textContent = t.title;
     el.nowArtist.textContent = trackArtist(a, t) + ' — ' + a.title;
+    if ('mediaSession' in navigator) {
+      try {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: t.title, artist: trackArtist(a, t), album: a.title,
+          artwork: [{ src: new URL(coverSrc(a), location.href).href, sizes: '400x400', type: 'image/jpeg' }]
+        });
+      } catch (e) {}
+    }
   }
 
-  function setControlsEnabled(on) {
-    [el.prev, el.play, el.pause, el.next].forEach(function (b) { b.disabled = !on; });
-    var btns = el.songList.querySelectorAll('.song');
-    for (var i = 0; i < btns.length; i++) btns[i].disabled = !on;
-    el.progress.tabIndex = on ? 0 : -1;
-  }
-
-  // ---------- actions (all on the ONE player) ----------
+  // ---------- actions ----------
   function playSong(albumIdx, i) {
-    if (!playerReady) return;
     var a = ALBUMS[albumIdx];
     if (i < 0 || i >= a.tracks.length) return;
-    el.tapHint.hidden = true;
-    if (loadedAlbum === albumIdx) {
-      player.playVideoAt(i);
-    } else {
-      player.loadPlaylist(a.tracks.map(function (t) { return t.id; }), i, 0);
-      loadedAlbum = albumIdx;
-    }
+    loadedAlbum = albumIdx;
     current = i;
-    player.unMute();
-    if (player.getVolume && player.getVolume() < 20) player.setVolume(100);
+    el.tapHint.hidden = true;
+    audio.src = songUrl(a, a.tracks[i]);
+    el.fill.style.width = '0%';
+    el.timeCur.textContent = '0:00';
+    el.timeDur.textContent = '0:00';
     updateNow();
-    markCurrent();
-    watchStart();
+    startPlayback();
   }
 
-  // If the player does not start within a few seconds, nudge it once,
-  // then ask for one tap on the video (some phones require it).
-  function watchStart() {
-    clearTimeout(startWatch);
-    var nudged = false;
-    var check = function () {
-      if (ytState === YT_STATE.PLAYING || ytState === YT_STATE.BUFFERING) return;
-      // An ad is playing when the state is "unstarted" but time moves: just wait.
-      var adRunning = ytState === YT_STATE.UNSTARTED && (player.getCurrentTime() || 0) > 0;
-      if (adRunning) { startWatch = setTimeout(check, 3000); return; }
-      if (!nudged) {
-        nudged = true;
-        try { player.playVideo(); } catch (e) {}
-        startWatch = setTimeout(check, 4000);
-      } else {
-        el.tapHint.hidden = false;
-      }
-    };
-    startWatch = setTimeout(check, 3000);
+  function startPlayback() {
+    var p = audio.play();
+    if (p && p.catch) p.catch(function (err) {
+      if (err && err.name === 'NotAllowedError') { el.tapHint.hidden = false; setStatus('Tap Play to start'); }
+    });
+    setVisuals();
   }
 
   function doPlay() {
-    if (!playerReady) return;
-    if (loadedAlbum === selected && current >= 0 && ytState !== YT_STATE.ENDED) {
-      player.playVideo();          // resume the song that is loaded
-      watchStart();
-    } else {
-      playSong(selected, 0);       // nothing of this album loaded yet: start its first song
-    }
+    if (loadedAlbum === selected && current >= 0 && !audio.ended) startPlayback();
+    else playSong(selected, 0);
   }
-
-  function doPause() {
-    if (!playerReady) return;
-    player.pauseVideo();
-  }
-
+  function doPause() { audio.pause(); }
   function doNext() {
-    if (!playerReady) return;
     if (loadedAlbum < 0) { playSong(selected, 0); return; }
-    var n = ALBUMS[loadedAlbum].tracks.length;
-    if (current < n - 1) playSong(loadedAlbum, current + 1);
+    if (current < ALBUMS[loadedAlbum].tracks.length - 1) playSong(loadedAlbum, current + 1);
   }
-
   function doPrev() {
-    if (!playerReady) return;
     if (loadedAlbum < 0) { playSong(selected, 0); return; }
-    var t = songTime();
-    if (t > 3 || current === 0) { player.seekTo(0, true); if (ytState !== YT_STATE.PLAYING) player.playVideo(); }
+    if (audio.currentTime > 3 || current === 0) { audio.currentTime = 0; if (audio.paused) startPlayback(); }
     else playSong(loadedAlbum, current - 1);
   }
 
   function selectAlbum(i) {
     if (i === selected) return;
-    var wasLoadedPlaying = loadedAlbum >= 0 && loadedAlbum !== i &&
-      (ytState === YT_STATE.PLAYING || ytState === YT_STATE.BUFFERING);
     selected = i;
     var kids = el.albumRow.children;
     for (var k = 0; k < kids.length; k++) kids[k].setAttribute('aria-selected', k === i ? 'true' : 'false');
     kids[i].scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
     // Changing the record stops the one that is playing.
-    if (wasLoadedPlaying && playerReady) player.pauseVideo();
+    if (loadedAlbum >= 0 && loadedAlbum !== i && !audio.paused) audio.pause();
     putRecord(i, true);
     renderSongs();
   }
 
-  // ---------- progress ----------
-  function tick() {
-    if (playerReady && loadedAlbum >= 0 && !dragging && player.getCurrentTime) {
-      // While YouTube plays an ad the state is "unstarted" and the time is the ad's time.
-      syncCurrent();
-      var inAd = ytState === YT_STATE.UNSTARTED && (player.getCurrentTime() || 0) > 0;
-      if (inAd && !adNoticeShown) { adNoticeShown = true; setStatus('YouTube ad — tap Skip in the video when it appears'); }
-      var cur = inAd ? 0 : (player.getCurrentTime() || 0), dur = player.getDuration() || 0;
-      el.timeCur.textContent = fmt(cur);
-      el.timeDur.textContent = fmt(dur);
-      var pct = dur > 0 ? Math.min(100, (cur / dur) * 100) : 0;
-      el.fill.style.width = pct + '%';
-      el.progress.setAttribute('aria-valuenow', Math.round(pct));
-    }
-  }
-  setInterval(tick, 250);
-
-  function seekFromEvent(ev) {
-    if (!playerReady || loadedAlbum < 0) return;
-    var r = el.progress.getBoundingClientRect();
-    var x = (ev.touches ? ev.touches[0].clientX : ev.clientX) - r.left;
-    var f = Math.max(0, Math.min(1, x / r.width));
-    var dur = player.getDuration() || 0;
-    if (dur > 0) {
-      el.fill.style.width = (f * 100) + '%';
-      player.seekTo(f * dur, true);
-    }
-  }
-  el.progress.addEventListener('pointerdown', function (e) { dragging = true; seekFromEvent(e); });
-  window.addEventListener('pointerup', function () { dragging = false; });
-  el.progress.addEventListener('keydown', function (e) {
-    if (!playerReady || loadedAlbum < 0) return;
-    var t = player.getCurrentTime() || 0;
-    if (e.key === 'ArrowRight') player.seekTo(t + 5, true);
-    if (e.key === 'ArrowLeft') player.seekTo(Math.max(0, t - 5), true);
+  // ---------- audio events ----------
+  audio.addEventListener('playing', function () { waiting = false; setStatus('Now playing'); el.tapHint.hidden = true; setVisuals(); });
+  audio.addEventListener('play', setVisuals);
+  audio.addEventListener('waiting', function () { waiting = true; setStatus('Dropping the needle…'); setVisuals(); });
+  audio.addEventListener('pause', function () { waiting = false; if (!audio.ended) setStatus('Paused'); setVisuals(); });
+  audio.addEventListener('ended', function () {
+    waiting = false;
+    var n = ALBUMS[loadedAlbum].tracks.length;
+    if (current < n - 1) playSong(loadedAlbum, current + 1);
+    else { setStatus('That was the last song — pick another album'); setVisuals(); }
   });
-
-  // ---------- YouTube events ----------
-  function onReady() {
-    clearTimeout(readyTimer);
-    playerReady = true;
-    el.failBox.hidden = true;
-    setControlsEnabled(true);
-    setStatus('Ready — tap a song');
-    setVisuals();
-  }
-
-  // Find the current song by its video ID. (During a YouTube ad the playlist index is not reliable.)
-  function syncCurrent() {
-    if (loadedAlbum < 0 || !player.getVideoData) return;
-    var vid = player.getVideoData().video_id || '';
-    var tracks = ALBUMS[loadedAlbum].tracks;
-    for (var k = 0; k < tracks.length; k++) {
-      if (tracks[k].id === vid) {
-        if (k !== current) { current = k; updateNow(); markCurrent(); }
-        return;
-      }
-    }
-  }
-
-  function songTime() {
-    // the song's own time; 0 while an ad plays
-    return (ytState === YT_STATE.PLAYING || ytState === YT_STATE.PAUSED || ytState === YT_STATE.BUFFERING)
-      ? (player.getCurrentTime() || 0) : 0;
-  }
-
-  function onStateChange(e) {
-    ytState = e.data;
-    syncCurrent();
-    clearTimeout(endedWatch);
-    switch (ytState) {
-      case YT_STATE.PLAYING:
-        el.tapHint.hidden = true;
-        clearTimeout(startWatch);
-        setStatus('Now playing');
-        break;
-      case YT_STATE.PAUSED:
-        setStatus('Paused');
-        break;
-      case YT_STATE.BUFFERING:
-        setStatus('Dropping the needle…');
-        break;
-      case YT_STATE.ENDED:
-        // YouTube moves to the next song of the playlist by itself.
-        // If it has not done so shortly, move on ourselves.
-        var endedAt = current;
-        endedWatch = setTimeout(function () {
-          if (ytState !== YT_STATE.ENDED || current !== endedAt) return;
-          var n = loadedAlbum >= 0 ? ALBUMS[loadedAlbum].tracks.length : 0;
-          if (endedAt < n - 1) playSong(loadedAlbum, endedAt + 1);
-          else setStatus('That was the last song — pick another album');
-        }, 1200);
-        break;
-      case YT_STATE.UNSTARTED:
-        adNoticeShown = false;
-        if (loadedAlbum >= 0) setStatus('Starting… YouTube may play a short ad first');
-        break;
-      default:
-        break;
-    }
-    setVisuals();
-  }
-
-  function onError(e) {
-    // 2 bad id, 5 html5 error, 100 removed, 101/150 embedding blocked: skip ahead.
-    var a = loadedAlbum >= 0 ? ALBUMS[loadedAlbum] : null;
+  audio.addEventListener('error', function () {
+    if (loadedAlbum < 0 || !audio.getAttribute('src')) return;
     setStatus('That song could not play — skipping');
-    if (a && current < a.tracks.length - 1) {
-      setTimeout(function () { playSong(loadedAlbum, current + 1); }, 800);
-    }
+    var n = ALBUMS[loadedAlbum].tracks.length;
+    if (current < n - 1) setTimeout(function () { playSong(loadedAlbum, current + 1); }, 800);
+  });
+  audio.addEventListener('loadedmetadata', tick);
+  audio.addEventListener('timeupdate', tick);
+
+  function tick() {
+    if (dragging) return;
+    var cur = audio.currentTime || 0, dur = isFinite(audio.duration) ? audio.duration : 0;
+    el.timeCur.textContent = fmt(cur);
+    el.timeDur.textContent = fmt(dur);
+    var pct = dur > 0 ? Math.min(100, (cur / dur) * 100) : 0;
+    el.fill.style.width = pct + '%';
+    el.progress.setAttribute('aria-valuenow', Math.round(pct));
   }
 
-  function createPlayer() {
-    if (player) return;                       // created once, never again
-    player = new YT.Player('ytPlayer', {
-      width: '100%',
-      height: '100%',
-      playerVars: { playsinline: 1, rel: 0, modestbranding: 1, controls: 1, origin: location.origin },
-      events: { onReady: onReady, onStateChange: onStateChange, onError: onError }
-    });
-    readyTimer = setTimeout(function () {
-      if (!playerReady) showFail();
-    }, 20000);
+  // ---------- seeking ----------
+  function seekFromEvent(ev) {
+    if (loadedAlbum < 0 || !isFinite(audio.duration)) return;
+    var r = el.progress.getBoundingClientRect();
+    var f = Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width));
+    el.fill.style.width = (f * 100) + '%';
+    audio.currentTime = f * audio.duration;
   }
+  el.progress.addEventListener('pointerdown', function (e) { dragging = true; seekFromEvent(e); dragging = false; });
+  el.progress.addEventListener('keydown', function (e) {
+    if (loadedAlbum < 0) return;
+    if (e.key === 'ArrowRight') audio.currentTime = Math.min(audio.duration || 0, audio.currentTime + 5);
+    if (e.key === 'ArrowLeft') audio.currentTime = Math.max(0, audio.currentTime - 5);
+  });
+  el.progress.tabIndex = 0;
 
-  // ---------- load the IFrame API, with up to 3 tries ----------
-  window.onYouTubeIframeAPIReady = function () {
-    clearTimeout(apiTimer);
-    createPlayer();
-  };
-
-  function loadApi() {
-    if (window.YT && window.YT.Player) { createPlayer(); return; }
-    apiTries++;
-    setStatus(apiTries > 1 ? 'Trying again (' + apiTries + ' of ' + MAX_API_TRIES + ')…' : 'Warming up the record player…');
-    var s = document.createElement('script');
-    s.src = 'https://www.youtube.com/iframe_api';
-    s.async = true;
-    var failed = false;
-    var fail = function () {
-      if (failed || (window.YT && window.YT.Player)) return;
-      failed = true;
-      clearTimeout(apiTimer);
-      if (s.parentNode) s.parentNode.removeChild(s);
-      // A half-loaded YT object blocks a new load (iframe_api checks YT.loading), so clear it.
-      try { delete window.YT; delete window.YTConfig; } catch (e) { window.YT = undefined; }
-      if (apiTries < MAX_API_TRIES) setTimeout(loadApi, 1500 * apiTries);
-      else showFail();
-    };
-    s.onerror = fail;
-    apiTimer = setTimeout(fail, 12000);
-    document.head.appendChild(s);
-  }
-
-  function showFail() {
-    playerReady = false;
-    setControlsEnabled(false);
-    setStatus('Not connected');
-    el.failBox.hidden = false;
-  }
-  el.retry.addEventListener('click', function () { location.reload(); });
-
-  // ---------- wire controls ----------
+  // ---------- controls ----------
   el.play.addEventListener('click', doPlay);
   el.pause.addEventListener('click', doPause);
   el.next.addEventListener('click', doNext);
   el.prev.addEventListener('click', doPrev);
+
+  // lock screen / headphone controls
+  if ('mediaSession' in navigator) {
+    try {
+      navigator.mediaSession.setActionHandler('play', doPlay);
+      navigator.mediaSession.setActionHandler('pause', doPause);
+      navigator.mediaSession.setActionHandler('nexttrack', doNext);
+      navigator.mediaSession.setActionHandler('previoustrack', doPrev);
+    } catch (e) {}
+  }
 
   // ---------- the gift ----------
   var opened = false;
@@ -434,8 +280,5 @@
   // ---------- start ----------
   buildAlbums();
   renderSongs();
-  setControlsEnabled(false);
-  // Load YouTube after first paint so the gift shows at once.
-  if (document.readyState === 'complete') loadApi();
-  else window.addEventListener('load', loadApi);
+  setVisuals();
 })();

@@ -3,12 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>A Christmas Jukebox for Tona, Charlie and Tina</title>
-<meta name="description" content="A Christmas gift from John: seven Christmas albums on a record player.">
+<title>Christmas Jukebox</title>
+<meta name="description" content="A Christmas gift from John: Christmas albums on a record player.">
 <meta name="theme-color" content="#14361f">
-<link rel="preconnect" href="https://www.youtube.com">
 <link rel="preconnect" href="https://i.ytimg.com">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-title" content="Xmas Jukebox">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body class="is-wrapped">
 
@@ -29,7 +35,7 @@
       </div>
       <div class="tag">
         <span class="tag-hole"></span>
-        <p class="tag-line"><em>To:</em> Tona, Charlie and Tina</p>
+        <p class="tag-line"><em>To:</em> Mom, Dad, Tona, Charlie and Tina</p>
         <p class="tag-line"><em>From:</em> John</p>
       </div>
     </div>
@@ -42,7 +48,7 @@
 
   <section class="note" aria-label="A note from John">
     <!-- PLACEHOLDER NOTE: John will send the exact wording. Replace the text in the two <p> tags below. -->
-    <p class="note-body">Merry Christmas! I gathered up some of the Christmas records we grew up with and put them on one record player, just for the three of you. Pick an album, drop the needle, and let the old songs bring back a little of those Christmas mornings.</p>
+    <p class="note-body">Merry Christmas! I gathered up some of the Christmas records we grew up with and put them on one record player, just for all of you. Pick an album, drop the needle, and let the old songs bring back a little of those Christmas mornings.</p>
     <p class="note-sign">Love, John</p>
   </section>
 
@@ -82,7 +88,7 @@
   <section class="now" aria-label="Now playing">
     <div class="now-row">
       <div class="now-text">
-        <p class="now-kicker" id="status" role="status" aria-live="polite">Warming up the record player…</p>
+        <p class="now-kicker" id="status" role="status" aria-live="polite">Ready — tap a song</p>
         <h2 id="nowTitle" class="now-title">Pick a song</h2>
         <p id="nowArtist" class="now-artist">&nbsp;</p>
       </div>
@@ -95,27 +101,21 @@
       <span id="timeDur" class="time">0:00</span>
     </div>
     <div class="transport">
-      <button id="btnPrev" class="tbtn" disabled aria-label="Previous song">
+      <button id="btnPrev" class="tbtn" aria-label="Previous song">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg>
       </button>
-      <button id="btnPlay" class="tbtn tbtn-main" disabled aria-label="Play">
+      <button id="btnPlay" class="tbtn tbtn-main" aria-label="Play">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>
       </button>
-      <button id="btnPause" class="tbtn tbtn-main" disabled aria-label="Pause">
+      <button id="btnPause" class="tbtn tbtn-main" aria-label="Pause">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
       </button>
-      <button id="btnNext" class="tbtn" disabled aria-label="Next song">
+      <button id="btnNext" class="tbtn" aria-label="Next song">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg>
       </button>
     </div>
-    <p id="tapHint" class="tap-hint" hidden>If no sound starts, tap the video below once.</p>
-    <div class="screen">
-      <div id="ytPlayer"></div>
-    </div>
-    <div id="failBox" class="fail" hidden>
-      <p>The record player could not reach YouTube. Check the internet connection, then try again.</p>
-      <button id="btnRetry" class="retry">Try again</button>
-    </div>
+    <p id="tapHint" class="tap-hint" hidden>Tap Play to start the music.</p>
+    <audio id="audio" preload="none" playsinline></audio>
   </section>
 
   <section class="albums" aria-label="Albums">
@@ -131,10 +131,10 @@
     <ol id="songList" class="song-list"></ol>
   </section>
 
-  <footer class="foot">Music streams from YouTube. Merry Christmas from John.</footer>
+  <footer class="foot">Merry Christmas from John.</footer>
 </main>
 
-<script src="albums.js?v=6" defer></script>
-<script src="app.js?v=6" defer></script>
+<script src="albums.js?v=7" defer></script>
+<script src="app.js?v=7" defer></script>
 </body>
 </html>

@@ -1,175 +1,590 @@
 /*
-  The 7 albums. Every video ID below was checked on YouTube on 2026-12-07:
-  the playlist page was opened, the track order compared with the album,
-  and each video was confirmed to allow embedding.
-  "source" names the YouTube playlist the IDs were taken from.
-  "cover" is the video whose thumbnail shows the album cover.
+  The 9 albums. Songs play from the MP3 files in the music/ folder.
+  "folder" is the album folder in music/, "file" is the MP3 file in it.
+  "cover" is a YouTube video ID whose thumbnail shows the album cover;
+  "coverFile" is a cover picture in covers/.
 */
 window.ALBUMS = [
-  {
-    key: "kids",
-    title: "First Christmas Record For Children",
-    artist: "Various Artists",
-    source: "OLAK5uy_mi94lUG_v6kHunj69vM_i1o48M4qPDpAA",
-    cover: "7RIcQ2bQmZI",
-    label: "#c8102e",
-    tracks: [
-      { id: "7RIcQ2bQmZI", title: "Here Comes Santa Claus (Down Santa Claus Lane)", artist: "Doris Day" },
-      { id: "eq2Yai0NVa0", title: "I Saw Mommy Kissing Santa Claus", artist: "Jimmy Boyd" },
-      { id: "43_d0u4WeGY", title: "The Littlest Snowman", artist: "Bob Keeshan" },
-      { id: "FfktqddhT1A", title: "Rudolph the Red-Nosed Reindeer (78rpm Version)", artist: "Gene Autry" },
-      { id: "-qjh5h59W3M", title: "Suzy Snowflake (78 rpm Version)", artist: "Rosemary Clooney" },
-      { id: "OcNN5IqaxXU", title: "Frosty the Snowman", artist: "Mitch Miller & The Sing-Along Gang" },
-      { id: "6f6wRQVscNI", title: "'Twas the Night Before Christmas", artist: "Ray Heatherton" },
-      { id: "eJoXGQACjxs", title: "Jingle Bells", artist: "Arthur Godfrey" },
-      { id: "AT-JkmxDV2g", title: "He'll Be Coming Down The Chimney", artist: "Gene Autry" },
-      { id: "dizv-GfDdFI", title: "Santa Claus Is Coming To Town", artist: "Bob Hannon" },
-      { id: "c9aciwrS-8o", title: "C-H-R-I-S-T-M-A-S", artist: "Rosemary Clooney" },
-      { id: "S5e96yrc8_M", title: "Silent Night, Holy Night", artist: "Mitch Miller & The Sing-Along Gang" }
-    ]
-  },
-  {
-    key: "bing",
-    title: "Merry Christmas",
-    artist: "Bing Crosby",
-    source: "PLXgUstcYt9KuLMQ1gt9jKmQB5ZSMqs9HF",
-    cover: "CYnJSBhm8wQ",
-    label: "#1f6f43",
-    tracks: [
-      { id: "CYnJSBhm8wQ", title: "Silent Night" },
-      { id: "pjbpzgFU2V0", title: "Adeste Fideles (Oh, Come, All Ye Faithful)" },
-      { id: "t_xq3Bj_tas", title: "White Christmas" },
-      { id: "k3vTuhM0LJ0", title: "God Rest Ye Merry, Gentlemen" },
-      { id: "mi6Tok9PiDs", title: "Faith Of Our Fathers" },
-      { id: "MgaynmY4BNM", title: "I'll Be Home For Christmas (If Only In My Dreams)" },
-      { id: "q0kxlFLvGJg", title: "Jingle Bells", artist: "Bing Crosby with the Andrews Sisters" },
-      { id: "Vhv_47ghQuY", title: "Santa Claus Is Comin' To Town", artist: "Bing Crosby with the Andrews Sisters" },
-      { id: "45UDPTEvIec", title: "Silver Bells" },
-      { id: "d82Xzey-4B4", title: "It's Beginning To Look Like Christmas" },
-      { id: "bNHSO3k30Ow", title: "Christmas In Killarney" },
-      { id: "BtdEufWBDo8", title: "Mele Kalikimaka", artist: "Bing Crosby with the Andrews Sisters" }
-    ]
-  },
-  {
-    key: "elvis",
-    title: "Elvis' Christmas Album",
-    artist: "Elvis Presley",
-    source: "PLKtm2G15Yd1CiSPXRUsCkVRHwgjtpw3NR",
-    cover: "q7a1gvEPv8E",
-    label: "#b8860b",
-    tracks: [
-      { id: "q7a1gvEPv8E", title: "Santa Claus Is Back In Town" },
-      { id: "zBaHcDrBdg8", title: "White Christmas" },
-      { id: "MKSdxDAg8Tw", title: "Here Comes Santa Claus" },
-      { id: "eOuefTGW_1o", title: "I'll Be Home For Christmas" },
-      { id: "NqwENLwSTWQ", title: "Blue Christmas" },
-      { id: "wyHsBKr6svE", title: "Santa Bring My Baby Back (To Me)" },
-      { id: "KZbdXlb-S8g", title: "O Little Town Of Bethlehem" },
-      { id: "JbEwjJfThs8", title: "Silent Night" },
-      { id: "xIb7SWcF2tM", title: "(There'll Be) Peace In The Valley (For Me)" },
-      { id: "cc3La_tVn5I", title: "I Believe" },
-      { id: "W1TJ2ej_vKo", title: "Take My Hand, Precious Lord" },
-      { id: "zcXmzVcPAaA", title: "It Is No Secret (What God Can Do)" }
-    ]
-  },
-  {
-    key: "vince",
-    title: "A Charlie Brown Christmas",
-    artist: "Vince Guaraldi Trio",
-    source: "PLZtmCBlOfw8lQQ-WaN7g8sk0xp4IBuP2g",
-    cover: "t-ulBNozjN4",
-    label: "#2a7d4f",
-    tracks: [
-      { id: "t-ulBNozjN4", title: "O Tannenbaum" },
-      { id: "ugvNbgzXhvk", title: "What Child Is This" },
-      { id: "39b61_d0SMg", title: "My Little Drum" },
-      { id: "StDWreYwV6o", title: "Linus And Lucy" },
-      { id: "1TVscZqMwuk", title: "Christmas Time Is Here (Instrumental)" },
-      { id: "grMwyDNCpyo", title: "Christmas Time Is Here (Vocal)" },
-      { id: "CSnfgs6NJ8o", title: "Skating" },
-      { id: "PT7unrH55qg", title: "Hark, The Herald Angels Sing" },
-      { id: "2--a88MKHZc", title: "Christmas Is Coming" },
-      { id: "XFYbjkvjlxs", title: "Für Elise" },
-      { id: "9OLbkA5WVdw", title: "The Christmas Song" },
-      { id: "rosev5YX5Gk", title: "Greensleeves" }
-    ]
-  },
-  {
-    key: "dean",
-    title: "The Dean Martin Christmas Album",
-    artist: "Dean Martin",
-    /* Track list of the 1966 Reprise LP (R/RS 6222), as on Wikipedia and on this playlist.
-       The list in the request had "It's Beginning to Look a Lot Like Christmas"
-       instead of "The Things We Did Last Summer" and a different order;
-       that list matches only an unofficial "full album mix" video (7iVbKQjX-hI). */
-    source: "PL1bUJrucwnBDWjZ0GteVSpiXNyobw8hmX",
-    cover: "JyfRrgaR5vc",
-    label: "#8b1a1a",
-    tracks: [
-      { id: "JyfRrgaR5vc", title: "White Christmas" },
-      { id: "O6_2dL6scLM", title: "Jingle Bells" },
-      { id: "VcGSdLgq3vo", title: "I'll Be Home for Christmas" },
-      { id: "xN5t_fZ-n40", title: "Blue Christmas" },
-      { id: "5pc4wrPGnOs", title: "Let It Snow! Let It Snow! Let It Snow!" },
-      { id: "8OkMQ6ay9Do", title: "A Marshmallow World" },
-      { id: "ynJdJy_bPIw", title: "Silver Bells" },
-      { id: "5o6sCKIh4L4", title: "Winter Wonderland" },
-      { id: "MnC5Bjpkc-U", title: "The Things We Did Last Summer" },
-      { id: "MTbocZM7thQ", title: "Silent Night" }
-    ]
-  },
-  {
-    key: "carpenters",
-    title: "Christmas Portrait (Special Edition)",
-    artist: "Carpenters",
-    source: "OLAK5uy_kZ343N2yWT3mheNEVo_qyjojSauiHi-gc",
-    cover: "vblSw_CpsSY",
-    label: "#c41e3a",
-    tracks: [
-      { id: "vblSw_CpsSY", title: "It Came Upon A Midnight Clear" },
-      { id: "tlyjCEyhYAE", title: "Overture (An Old Fashioned Christmas)" },
-      { id: "AQbRV27aLzA", title: "An Old Fashioned Christmas" },
-      { id: "AGt6u00hceY", title: "Christmas Waltz" },
-      { id: "_LGt_Ro2o5Q", title: "Sleigh Ride" },
-      { id: "x69MebXNeRM", title: "It's Christmas Time / Sleep Well, Little Children" },
-      { id: "_OkhglTkoQ0", title: "Have Yourself A Merry Little Christmas" },
-      { id: "yYXD5afFT8I", title: "Santa Claus Is Comin' To Town" },
-      { id: "g1AMmk_IZYw", title: "Christmas Song (Chestnuts Roasting On An Open Fire)" },
-      { id: "NdO32qYhwq0", title: "Carol Of The Bells" },
-      { id: "Y5D6QL8V9nw", title: "Merry Christmas Darling (Remix)" },
-      { id: "njNLyuEt5aQ", title: "Christ Is Born" },
-      { id: "oM5yy0Liq7M", title: "O Holy Night" },
-      { id: "tNaD5P68cCw", title: "(There's No Place Like) Home For The Holidays" },
-      { id: "ElSwz0kZqv0", title: "Medley: Here Comes Santa Claus / Frosty The Snowman / Rudolph The Red-Nosed Reindeer / Good King Wenceslas" },
-      { id: "tjlCFWXnE6k", title: "Medley: Winter Wonderland / Silver Bells / White Christmas" },
-      { id: "9AnbJntCa7o", title: "Ave Maria" },
-      { id: "VWqqO-_llOI", title: "Selections From \"Nutcracker\"" },
-      { id: "RSNAGWVUFbw", title: "Little Altar Boy" },
-      { id: "ibOaaWLxbVM", title: "I'll Be Home For Christmas" },
-      { id: "LhB8JZgVWpU", title: "Silent Night" }
-    ]
-  },
-  {
-    key: "brenda",
-    title: "Merry Christmas from Brenda Lee",
-    artist: "Brenda Lee",
-    source: "PL7Sv7aQs2p0WzuCiy5RDOrzR95Uzbr4XG",
-    cover: "U7jdVEzdM3Q",
-    coverWide: true,
-    label: "#1b5e3a",
-    tracks: [
-      { id: "TFsZy9t-qDc", title: "Rockin' Around The Christmas Tree" },
-      { id: "U7jdVEzdM3Q", title: "This Time Of The Year" },
-      { id: "Uq6dZGgsKuk", title: "Jingle Bell Rock" },
-      { id: "ToOPgv2hRoU", title: "Strawberry Snow" },
-      { id: "yUnKnpCh67A", title: "Santa Claus Is Comin' To Town" },
-      { id: "ZrvGAU9eYEw", title: "Silver Bells" },
-      { id: "udC7RJtGD04", title: "Winter Wonderland" },
-      { id: "JjuVXl9HYw8", title: "Blue Christmas" },
-      { id: "fMkCI-n6eRY", title: "A Marshmallow World" },
-      { id: "Wpq1aSb4VDs", title: "Christmas Will Be Just Another Lonely Day" },
-      { id: "BbKWbftT_Qg", title: "Frosty The Snowman" },
-      { id: "HpMUKAbQ7AA", title: "The Angel And The Little Blue Bell" }
-    ]
-  }
+ {
+  "key": "kids",
+  "title": "First Christmas Record For Children",
+  "artist": "Various Artists",
+  "cover": "7RIcQ2bQmZI",
+  "label": "#c8102e",
+  "folder": "01 Various Artists - First Christmas Record For Children",
+  "tracks": [
+   {
+    "title": "Here Comes Santa Claus (Down Santa Claus Lane)",
+    "file": "01 Here Comes Santa Claus Down Santa Claus Lane.mp3",
+    "artist": "Doris Day"
+   },
+   {
+    "title": "I Saw Mommy Kissing Santa Claus",
+    "file": "02 I Saw Mommy Kissing Santa Claus.mp3",
+    "artist": "Jimmy Boyd"
+   },
+   {
+    "title": "The Littlest Snowman",
+    "file": "03 The Littlest Snowman.mp3",
+    "artist": "Bob Keeshan"
+   },
+   {
+    "title": "Rudolph the Red-Nosed Reindeer (78rpm Version)",
+    "file": "04 Rudolph the Red-Nosed Reindeer 78rpm Version.mp3",
+    "artist": "Gene Autry"
+   },
+   {
+    "title": "Suzy Snowflake (78 rpm Version)",
+    "file": "05 Suzy Snowflake 78 rpm Version.mp3",
+    "artist": "Rosemary Clooney"
+   },
+   {
+    "title": "Frosty the Snowman",
+    "file": "06 Frosty the Snowman.mp3",
+    "artist": "Mitch Miller & The Sing-Along Gang"
+   },
+   {
+    "title": "'Twas the Night Before Christmas",
+    "file": "07 Twas the Night Before Christmas.mp3",
+    "artist": "Ray Heatherton"
+   },
+   {
+    "title": "Jingle Bells",
+    "file": "08 Jingle Bells.mp3",
+    "artist": "Arthur Godfrey"
+   },
+   {
+    "title": "He'll Be Coming Down The Chimney",
+    "file": "09 Hell Be Coming Down The Chimney.mp3",
+    "artist": "Gene Autry"
+   },
+   {
+    "title": "Santa Claus Is Coming To Town",
+    "file": "10 Santa Claus Is Coming To Town.mp3",
+    "artist": "Bob Hannon"
+   },
+   {
+    "title": "C-H-R-I-S-T-M-A-S",
+    "file": "11 C-H-R-I-S-T-M-A-S.mp3",
+    "artist": "Rosemary Clooney"
+   },
+   {
+    "title": "Silent Night, Holy Night",
+    "file": "12 Silent Night Holy Night.mp3",
+    "artist": "Mitch Miller & The Sing-Along Gang"
+   }
+  ]
+ },
+ {
+  "key": "bing",
+  "title": "Merry Christmas",
+  "artist": "Bing Crosby",
+  "cover": "CYnJSBhm8wQ",
+  "label": "#1f6f43",
+  "folder": "02 Bing Crosby - Merry Christmas",
+  "tracks": [
+   {
+    "title": "Silent Night",
+    "file": "01 Silent Night.mp3"
+   },
+   {
+    "title": "Adeste Fideles (Oh, Come, All Ye Faithful)",
+    "file": "02 Adeste Fideles Oh Come All Ye Faithful.mp3"
+   },
+   {
+    "title": "White Christmas",
+    "file": "03 White Christmas.mp3"
+   },
+   {
+    "title": "God Rest Ye Merry, Gentlemen",
+    "file": "04 God Rest Ye Merry Gentlemen.mp3"
+   },
+   {
+    "title": "Faith Of Our Fathers",
+    "file": "05 Faith Of Our Fathers.mp3"
+   },
+   {
+    "title": "I'll Be Home For Christmas (If Only In My Dreams)",
+    "file": "06 Ill Be Home For Christmas If Only In My Dreams.mp3"
+   },
+   {
+    "title": "Jingle Bells",
+    "file": "07 Jingle Bells.mp3",
+    "artist": "Bing Crosby with the Andrews Sisters"
+   },
+   {
+    "title": "Santa Claus Is Comin' To Town",
+    "file": "08 Santa Claus Is Comin To Town.mp3",
+    "artist": "Bing Crosby with the Andrews Sisters"
+   },
+   {
+    "title": "Silver Bells",
+    "file": "09 Silver Bells.mp3"
+   },
+   {
+    "title": "It's Beginning To Look Like Christmas",
+    "file": "10 Its Beginning To Look Like Christmas.mp3"
+   },
+   {
+    "title": "Christmas In Killarney",
+    "file": "11 Christmas In Killarney.mp3"
+   },
+   {
+    "title": "Mele Kalikimaka",
+    "file": "12 Mele Kalikimaka.mp3",
+    "artist": "Bing Crosby with the Andrews Sisters"
+   }
+  ]
+ },
+ {
+  "key": "elvis",
+  "title": "Elvis' Christmas Album",
+  "artist": "Elvis Presley",
+  "cover": "q7a1gvEPv8E",
+  "label": "#b8860b",
+  "folder": "03 Elvis Presley - Elvis Christmas Album",
+  "tracks": [
+   {
+    "title": "Santa Claus Is Back In Town",
+    "file": "01 Santa Claus Is Back In Town.mp3"
+   },
+   {
+    "title": "White Christmas",
+    "file": "02 White Christmas.mp3"
+   },
+   {
+    "title": "Here Comes Santa Claus",
+    "file": "03 Here Comes Santa Claus.mp3"
+   },
+   {
+    "title": "I'll Be Home For Christmas",
+    "file": "04 Ill Be Home For Christmas.mp3"
+   },
+   {
+    "title": "Blue Christmas",
+    "file": "05 Blue Christmas.mp3"
+   },
+   {
+    "title": "Santa Bring My Baby Back (To Me)",
+    "file": "06 Santa Bring My Baby Back To Me.mp3"
+   },
+   {
+    "title": "O Little Town Of Bethlehem",
+    "file": "07 O Little Town Of Bethlehem.mp3"
+   },
+   {
+    "title": "Silent Night",
+    "file": "08 Silent Night.mp3"
+   },
+   {
+    "title": "(There'll Be) Peace In The Valley (For Me)",
+    "file": "09 Therell Be Peace In The Valley For Me.mp3"
+   },
+   {
+    "title": "I Believe",
+    "file": "10 I Believe.mp3"
+   },
+   {
+    "title": "Take My Hand, Precious Lord",
+    "file": "11 Take My Hand Precious Lord.mp3"
+   },
+   {
+    "title": "It Is No Secret (What God Can Do)",
+    "file": "12 It Is No Secret What God Can Do.mp3"
+   }
+  ]
+ },
+ {
+  "key": "dean",
+  "title": "The Dean Martin Christmas Album",
+  "artist": "Dean Martin",
+  "cover": "JyfRrgaR5vc",
+  "label": "#8b1a1a",
+  "folder": "04 Dean Martin - The Dean Martin Christmas Album",
+  "tracks": [
+   {
+    "title": "White Christmas",
+    "file": "01 White Christmas.mp3"
+   },
+   {
+    "title": "Jingle Bells",
+    "file": "02 Jingle Bells.mp3"
+   },
+   {
+    "title": "I'll Be Home for Christmas",
+    "file": "03 Ill Be Home for Christmas.mp3"
+   },
+   {
+    "title": "Blue Christmas",
+    "file": "04 Blue Christmas.mp3"
+   },
+   {
+    "title": "Let It Snow! Let It Snow! Let It Snow!",
+    "file": "05 Let It Snow Let It Snow Let It Snow.mp3"
+   },
+   {
+    "title": "A Marshmallow World",
+    "file": "06 A Marshmallow World.mp3"
+   },
+   {
+    "title": "Silver Bells",
+    "file": "07 Silver Bells.mp3"
+   },
+   {
+    "title": "Winter Wonderland",
+    "file": "08 Winter Wonderland.mp3"
+   },
+   {
+    "title": "The Things We Did Last Summer",
+    "file": "09 The Things We Did Last Summer.mp3"
+   },
+   {
+    "title": "Silent Night",
+    "file": "10 Silent Night.mp3"
+   }
+  ]
+ },
+ {
+  "key": "carpenters",
+  "title": "Christmas Portrait (Special Edition)",
+  "artist": "Carpenters",
+  "cover": "vblSw_CpsSY",
+  "label": "#c41e3a",
+  "folder": "05 Carpenters - Christmas Portrait Special Edition",
+  "tracks": [
+   {
+    "title": "It Came Upon A Midnight Clear",
+    "file": "01 It Came Upon A Midnight Clear.mp3"
+   },
+   {
+    "title": "Overture (An Old Fashioned Christmas)",
+    "file": "02 Overture An Old Fashioned Christmas.mp3"
+   },
+   {
+    "title": "An Old Fashioned Christmas",
+    "file": "03 An Old Fashioned Christmas.mp3"
+   },
+   {
+    "title": "Christmas Waltz",
+    "file": "04 Christmas Waltz.mp3"
+   },
+   {
+    "title": "Sleigh Ride",
+    "file": "05 Sleigh Ride.mp3"
+   },
+   {
+    "title": "It's Christmas Time / Sleep Well, Little Children",
+    "file": "06 Its Christmas Time Sleep Well Little Children.mp3"
+   },
+   {
+    "title": "Have Yourself A Merry Little Christmas",
+    "file": "07 Have Yourself A Merry Little Christmas.mp3"
+   },
+   {
+    "title": "Santa Claus Is Comin' To Town",
+    "file": "08 Santa Claus Is Comin To Town.mp3"
+   },
+   {
+    "title": "Christmas Song (Chestnuts Roasting On An Open Fire)",
+    "file": "09 Christmas Song Chestnuts Roasting On An Open Fire.mp3"
+   },
+   {
+    "title": "Carol Of The Bells",
+    "file": "10 Carol Of The Bells.mp3"
+   },
+   {
+    "title": "Merry Christmas Darling (Remix)",
+    "file": "11 Merry Christmas Darling Remix.mp3"
+   },
+   {
+    "title": "Christ Is Born",
+    "file": "12 Christ Is Born.mp3"
+   },
+   {
+    "title": "O Holy Night",
+    "file": "13 O Holy Night.mp3"
+   },
+   {
+    "title": "(There's No Place Like) Home For The Holidays",
+    "file": "14 Theres No Place Like Home For The Holidays.mp3"
+   },
+   {
+    "title": "Medley: Here Comes Santa Claus / Frosty The Snowman / Rudolph The Red-Nosed Reindeer / Good King Wenceslas",
+    "file": "15 Medley Here Comes Santa Claus Frosty The Snowman Rudolph The Red-Nosed Reindeer Good King Wenceslas.mp3"
+   },
+   {
+    "title": "Medley: Winter Wonderland / Silver Bells / White Christmas",
+    "file": "16 Medley Winter Wonderland Silver Bells White Christmas.mp3"
+   },
+   {
+    "title": "Ave Maria",
+    "file": "17 Ave Maria.mp3"
+   },
+   {
+    "title": "Selections From \"Nutcracker\"",
+    "file": "18 Selections From Nutcracker.mp3"
+   },
+   {
+    "title": "Little Altar Boy",
+    "file": "19 Little Altar Boy.mp3"
+   },
+   {
+    "title": "I'll Be Home For Christmas",
+    "file": "20 Ill Be Home For Christmas.mp3"
+   },
+   {
+    "title": "Silent Night",
+    "file": "21 Silent Night.mp3"
+   }
+  ]
+ },
+ {
+  "key": "brenda",
+  "title": "Merry Christmas from Brenda Lee",
+  "artist": "Brenda Lee",
+  "cover": "U7jdVEzdM3Q",
+  "coverWide": true,
+  "label": "#1b5e3a",
+  "folder": "06 Brenda Lee - Merry Christmas from Brenda Lee",
+  "tracks": [
+   {
+    "title": "Rockin' Around The Christmas Tree",
+    "file": "01 Rockin Around The Christmas Tree.mp3"
+   },
+   {
+    "title": "This Time Of The Year",
+    "file": "02 This Time Of The Year.mp3"
+   },
+   {
+    "title": "Jingle Bell Rock",
+    "file": "03 Jingle Bell Rock.mp3"
+   },
+   {
+    "title": "Strawberry Snow",
+    "file": "04 Strawberry Snow.mp3"
+   },
+   {
+    "title": "Santa Claus Is Comin' To Town",
+    "file": "05 Santa Claus Is Comin To Town.mp3"
+   },
+   {
+    "title": "Silver Bells",
+    "file": "06 Silver Bells.mp3"
+   },
+   {
+    "title": "Winter Wonderland",
+    "file": "07 Winter Wonderland.mp3"
+   },
+   {
+    "title": "Blue Christmas",
+    "file": "08 Blue Christmas.mp3"
+   },
+   {
+    "title": "A Marshmallow World",
+    "file": "09 A Marshmallow World.mp3"
+   },
+   {
+    "title": "Christmas Will Be Just Another Lonely Day",
+    "file": "10 Christmas Will Be Just Another Lonely Day.mp3"
+   },
+   {
+    "title": "Frosty The Snowman",
+    "file": "11 Frosty The Snowman.mp3"
+   },
+   {
+    "title": "The Angel And The Little Blue Bell",
+    "file": "12 The Angel And The Little Blue Bell.mp3"
+   }
+  ]
+ },
+ {
+  "key": "chipmunks",
+  "title": "Chipmunks Christmas",
+  "artist": "Alvin and the Chipmunks",
+  "coverFile": "covers/chipmunks.jpg",
+  "label": "#1d3f8f",
+  "folder": "07 Alvin and the Chipmunks - Chipmunks Christmas",
+  "tracks": [
+   {
+    "title": "Here Comes Santa Claus",
+    "file": "01 Here Comes Santa Claus.mp3"
+   },
+   {
+    "title": "The Chipmunk Song (Christmas Don't Be Late)",
+    "file": "02 The Chipmunk Song Christmas Dont Be Late.mp3"
+   },
+   {
+    "title": "Jingle Bells",
+    "file": "03 Jingle Bells.mp3"
+   },
+   {
+    "title": "It's Beginning to Look a Lot Like Christmas",
+    "file": "04 Its Beginning to Look a Lot Like Christmas.mp3"
+   },
+   {
+    "title": "Rudolph the Red-Nosed Reindeer",
+    "file": "05 Rudolph the Red-Nosed Reindeer.mp3"
+   },
+   {
+    "title": "Up on the Housetop",
+    "file": "06 Up on the Housetop.mp3"
+   },
+   {
+    "title": "Wonderful Day",
+    "file": "07 Wonderful Day.mp3"
+   },
+   {
+    "title": "Over the River and Through the Woods",
+    "file": "08 Over the River and Through the Woods.mp3"
+   },
+   {
+    "title": "All I Want For Christmas (Is My Two Front Teeth)",
+    "file": "09 All I Want For Christmas Is My Two Front Teeth.mp3"
+   },
+   {
+    "title": "White Christmas",
+    "file": "10 White Christmas.mp3"
+   },
+   {
+    "title": "The Twelve Days of Christmas",
+    "file": "11 The Twelve Days of Christmas.mp3"
+   },
+   {
+    "title": "Santa Claus Is Comin' to Town",
+    "file": "12 Santa Claus Is Comin to Town.mp3"
+   },
+   {
+    "title": "Have Yourself a Merry Little Christmas",
+    "file": "13 Have Yourself a Merry Little Christmas.mp3"
+   },
+   {
+    "title": "Deck the Halls",
+    "file": "14 Deck the Halls.mp3"
+   },
+   {
+    "title": "Frosty the Snowman",
+    "file": "15 Frosty the Snowman.mp3"
+   },
+   {
+    "title": "Here Comes Christmas",
+    "file": "16 Here Comes Christmas.mp3"
+   },
+   {
+    "title": "Ho Ho Ho",
+    "file": "17 Ho Ho Ho.mp3"
+   },
+   {
+    "title": "We Wish You a Merry Christmas",
+    "file": "18 We Wish You a Merry Christmas.mp3"
+   }
+  ]
+ },
+ {
+  "key": "drummer",
+  "title": "The Little Drummer Boy",
+  "artist": "The Harry Simeone Chorale",
+  "coverFile": "covers/drummer.jpg",
+  "label": "#1c2b5a",
+  "folder": "08 The Harry Simeone Chorale - The Little Drummer Boy",
+  "tracks": [
+   {
+    "title": "Sing We Now of Christmas / Angels We Have Heard on High / Away in a Manger",
+    "file": "01 Sing We Now of Christmas Angels We Have Heard on High Away in a Manger.mp3"
+   },
+   {
+    "title": "Go Tell It on the Mountain",
+    "file": "02 Go Tell It on the Mountain.mp3"
+   },
+   {
+    "title": "It Came Upon a Midnight Clear / Good King Wenceslas / We Three Kings / Villancico",
+    "file": "03 It Came Upon a Midnight Clear Good King Wenceslas We Three Kings Villancico.mp3"
+   },
+   {
+    "title": "Bring a Torch, Isabella / Lo, How a Rose E'er Blooming",
+    "file": "04 Bring a Torch Isabella Lo How a Rose Eer Blooming.mp3"
+   },
+   {
+    "title": "Deck the Halls / Christian Men Rejoice / Masters in the Hall / O Tannenbaum",
+    "file": "05 Deck the Halls Christian Men Rejoice Masters in the Hall O Tannenbaum.mp3"
+   },
+   {
+    "title": "Ding Dong / While Shepherds Watched Their Flocks by Night / The First Noel / The Friendly Beasts",
+    "file": "06 Ding Dong While Shepherds Watched Their Flocks by Night The First Noel The Friendly Beasts.mp3"
+   },
+   {
+    "title": "Coventry Carol / Rise Up Shepherd / God Rest Ye Merry Gentlemen",
+    "file": "07 Coventry Carol Rise Up Shepherd God Rest Ye Merry Gentlemen.mp3"
+   },
+   {
+    "title": "Silent Night / Adeste Fideles / A Christmas Greeting",
+    "file": "08 Silent Night Adeste Fideles A Christmas Greeting.mp3"
+   },
+   {
+    "title": "The Little Drummer Boy",
+    "file": "09 The Little Drummer Boy.mp3"
+   },
+   {
+    "title": "O Holy Night",
+    "file": "10 O Holy Night.mp3"
+   }
+  ]
+ },
+ {
+  "key": "autry",
+  "title": "Rudolph the Red-Nosed Reindeer",
+  "artist": "Gene Autry",
+  "coverFile": "covers/autry.jpg",
+  "label": "#c8102e",
+  "folder": "09 Gene Autry - Rudolph the Red-Nosed Reindeer and Other Christmas Favorites",
+  "tracks": [
+   {
+    "title": "Rudolph, the Red-Nosed Reindeer",
+    "file": "01 Rudolph the Red-Nosed Reindeer.mp3"
+   },
+   {
+    "title": "Here Comes Santa Claus",
+    "file": "02 Here Comes Santa Claus.mp3"
+   },
+   {
+    "title": "Up on the House Top",
+    "file": "03 Up on the House Top.mp3"
+   },
+   {
+    "title": "Sleigh Bells",
+    "file": "04 Sleigh Bells.mp3"
+   },
+   {
+    "title": "Nine Little Reindeer",
+    "file": "05 Nine Little Reindeer.mp3"
+   },
+   {
+    "title": "O Little Town of Bethlehem",
+    "file": "06 O Little Town of Bethlehem.mp3"
+   },
+   {
+    "title": "Silent Night",
+    "file": "07 Silent Night.mp3"
+   },
+   {
+    "title": "Joy to the World",
+    "file": "08 Joy to the World.mp3"
+   },
+   {
+    "title": "Jingle Bells",
+    "file": "09 Jingle Bells.mp3"
+   },
+   {
+    "title": "What Child Is This",
+    "file": "10 What Child Is This.mp3"
+   },
+   {
+    "title": "Away in a Manger",
+    "file": "11 Away in a Manger.mp3"
+   },
+   {
+    "title": "We Wish You a Merry Christmas",
+    "file": "12 We Wish You a Merry Christmas.mp3"
+   }
+  ]
+ }
 ];
